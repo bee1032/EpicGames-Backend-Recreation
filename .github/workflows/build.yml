@@ -1,0 +1,29 @@
+name: Build Windows Executable
+
+on:
+  push:
+    branches: [ "main" ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: 'go.mod'
+
+      - name: Download dependencies and build
+        run: |
+          go mod tidy
+          go build -o EpicGamesBackend.exe .
+
+      - name: Upload built executable
+        uses: actions/upload-artifact@v4
+        with:
+          name: EpicGamesBackend-Windows
+          path: EpicGamesBackend.exe
