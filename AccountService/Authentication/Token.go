@@ -4,6 +4,8 @@ import (
 	"crypto/rand"
 	"encoding/hex"
 	"encoding/json"
+	"fun2/Random"
+	"log"
 	"net/http"
 	"time"
 )
@@ -31,6 +33,46 @@ func RegisterToken() {
 	http.HandleFunc("POST /account/api/oauth/verify", Verify)
 	http.HandleFunc("DELETE /account/api/oauth/sessions/kill", KillSession)
 	http.HandleFunc("DELETE /account/api/oauth/sessions/kill/{token}", KillSessionToken)
+}
+
+func SaveToken(response TokenResponse) error {
+	_, err := Random.DB.Exec(`
+        INSERT INTO tokens (
+            access_token,
+            expires_in,
+            expires_at,
+            token_type,
+            refresh_token,
+            refresh_expires,
+            refresh_expires_at,
+            account_id,
+            client_id,
+            internal_client,
+            client_service,
+            display_name,
+            app,
+            in_app_id,
+            device_id
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    `,
+		response.AccessToken,
+		response.ExpiresIn,
+		response.ExpiresAt,
+		response.TokenType,
+		response.RefreshToken,
+		response.RefreshExpires,
+		response.RefreshExpiresAt,
+		response.AccountID,
+		response.ClientID,
+		response.InternalClient,
+		response.ClientService,
+		response.DisplayName,
+		response.App,
+		response.InAppID,
+		response.DeviceID,
+	)
+
+	return err
 }
 
 func GenerateToken() string {
@@ -81,9 +123,32 @@ func Token(w http.ResponseWriter, r *http.Request) {
 		DeviceID:         "fortnite",
 	}
 
+	if err := SaveToken(response); err != nil {
+		log.Println("Failed to save token:", err)
+		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
+		return
+	}
+
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(http.StatusOK)
 	json.NewEncoder(w).Encode(response)
+}
+
+func GetToken(accountID string) (string, error) {
+	var accessToken string
+
+	err := Random.DB.QueryRow(`
+        SELECT access_token
+        FROM tokens
+        WHERE account_id = ?
+        LIMIT 1
+    `, accountID).Scan(&accessToken)
+
+	if err != nil {
+		return "", err
+	}
+
+	return accessToken, nil
 }
 
 func Verify(w http.ResponseWriter, r *http.Request) {
@@ -113,6 +178,8 @@ func Verify(w http.ResponseWriter, r *http.Request) {
 		InAppID:          accountID,
 		DeviceID:         "fortnite",
 	}
+
+	GetToken(accountID)
 
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(http.StatusOK)

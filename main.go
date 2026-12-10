@@ -9,6 +9,7 @@ import (
 	creative "fun2/FN-Service/Game/Creative"
 	FriendsService "fun2/FriendsService/Old/Blocklist"
 	service "fun2/LightswitchService/Service"
+	"fun2/Random"
 	WexService "fun2/WexService/Game"
 	catalog "fun2/WexService/Game/Catalog"
 	"net/http"
@@ -18,6 +19,8 @@ func main() {
 
 	// This is so improper and I hate my life for it - bee 10:11 PM 12/9/2026
 	http.HandleFunc("GET /waitingroom/api/waitingroom", Waitingroom)
+
+	Random.Connect()
 
 	// Idk if this a good way to handle it but wtf. - bee 8:52 PM 12/9/2026
 

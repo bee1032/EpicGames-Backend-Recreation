@@ -6,7 +6,7 @@ import (
 )
 
 func RegisterKeychain() {
-	http.HandleFunc("GET /wex/api/game/v2/enabled_features", Keychain)
+	http.HandleFunc("GET /wex/api/storefront/v2/keychain", Keychain)
 }
 
 func Keychain(w http.ResponseWriter, r *http.Request) {
