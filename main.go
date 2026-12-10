@@ -7,6 +7,7 @@ import (
 	discovery "fun2/FN-Discovery-Search-Service"
 	game "fun2/FN-Service/Game"
 	creative "fun2/FN-Service/Game/Creative"
+		privacysettings "fun2/FN-Service/Game/PrivacySettings"
 	FriendsService "fun2/FriendsService/Old/Blocklist"
 	service "fun2/LightswitchService/Service"
 	"fun2/Random"
@@ -33,10 +34,14 @@ func main() {
 	game.RegisterBRInventory()
 	game.RegisterEnabledFeatures()
 	game.RegisterEntitlementCheck()
+	game.RegisterEntitlementRequestAccess()
 
 	// FN-Service/Game/Creative - bee 2:01 AM 12/10/26
 	creative.RegisterDiscoveryAccessToken()
 	creative.RegisterIslandAccolades()
+
+	// FN-Service/Game/PrivacySettings
+	privacysettings.RegisterPrivacySettings()
 
 	// Discovery Service - bee 2:00 AM 12/10/26
 	discovery.RegisterSearchCreators()
