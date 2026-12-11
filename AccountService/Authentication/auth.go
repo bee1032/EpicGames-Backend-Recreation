@@ -14,10 +14,26 @@ type PermissionDA struct {
 	Action    string
 }
 
+type PermissionBW struct {
+	Resource  string
+	AccountID string
+	Resource2 string
+	Action    string
+}
+
 func NewPermission(resource string, accountID string, action string) Permission {
 	return Permission{
 		Resource:  resource,
 		AccountID: accountID,
+		Action:    action,
+	}
+}
+
+func NewPermissionBW(resource string, accountID string, Resource2 string, action string) PermissionBW {
+	return PermissionBW{
+		Resource:  resource,
+		AccountID: accountID,
+		Resource2: Resource2,
 		Action:    action,
 	}
 }
